@@ -1,0 +1,206 @@
+<?xml version="1.0"?>
+<robot name="arm_6dof">
+  <material name="arm_white"><color rgba="0.82 0.85 0.89 1.0"/></material>
+  <material name="arm_dark"><color rgba="0.22 0.26 0.31 1.0"/></material>
+  <material name="arm_blue"><color rgba="0.16 0.48 0.80 1.0"/></material>
+  <material name="gripper_gray"><color rgba="0.34 0.38 0.44 1.0"/></material>
+  <material name="cam_black"><color rgba="0.12 0.13 0.15 1.0"/></material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <mass value="2.8"/>
+      <inertia ixx="0.007811" ixy="0" ixz="0" iyy="0.007811" iyz="0" izz="0.012635"/>
+    </inertial>
+    <visual name="base_visual">
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.095" length="0.08"/></geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <collision name="base_collision">
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.095" length="0.08"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="80" velocity="3.14"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+  <link name="link1">
+    <inertial>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <mass value="1.8"/>
+      <inertia ixx="0.004061" ixy="0" ixz="0" iyy="0.004061" iyz="0" izz="0.003803"/>
+    </inertial>
+    <visual name="link1_visual">
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.12"/></geometry>
+      <material name="arm_white"/>
+    </visual>
+    <collision name="link1_collision">
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.12"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.12" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.35619" upper="2.35619" effort="80" velocity="3.14"/>
+    <dynamics damping="0.5" friction="0.2"/>
+  </joint>
+  <link name="link2">
+    <inertial>
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+      <mass value="2.4"/>
+      <inertia ixx="0.026765" ixy="0" ixz="0" iyy="0.026765" iyz="0" izz="0.00169"/>
+    </inertial>
+    <visual name="link2_visual">
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+      <geometry><box size="0.065 0.065 0.36"/></geometry>
+      <material name="arm_blue"/>
+    </visual>
+    <collision name="link2_collision">
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+      <geometry><box size="0.065 0.065 0.36"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 0 0.36" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.61799" upper="2.61799" effort="50" velocity="3.5"/>
+    <dynamics damping="0.3" friction="0.15"/>
+  </joint>
+  <link name="link3">
+    <inertial>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <mass value="1.4"/>
+      <inertia ixx="0.011117" ixy="0" ixz="0" iyy="0.011117" iyz="0" izz="0.001235"/>
+    </inertial>
+    <visual name="link3_visual">
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.042" length="0.30"/></geometry>
+      <material name="arm_white"/>
+    </visual>
+    <collision name="link3_collision">
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.042" length="0.30"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0 0 0.30" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="25" velocity="4.5"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="link4">
+    <inertial>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.000868" ixy="0" ixz="0" iyy="0.000868" iyz="0" izz="0.000486"/>
+    </inertial>
+    <visual name="link4_visual">
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.036" length="0.10"/></geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <collision name="link4_collision">
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.036" length="0.10"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0944" upper="2.0944" effort="25" velocity="4.5"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="link5">
+    <inertial>
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <mass value="0.55"/>
+      <inertia ixx="0.000512" ixy="0" ixz="0" iyy="0.000512" iyz="0" izz="0.000282"/>
+    </inertial>
+    <visual name="link5_visual">
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.09"/></geometry>
+      <material name="arm_blue"/>
+    </visual>
+    <collision name="link5_collision">
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0 0 0.09" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="18" velocity="5.0"/>
+    <dynamics damping="0.15" friction="0.08"/>
+  </joint>
+  <link name="link6">
+    <inertial>
+      <origin xyz="0 0 0.07" rpy="0 0 0"/>
+      <mass value="0.65"/>
+      <inertia ixx="0.001717" ixy="0" ixz="0" iyy="0.001257" iyz="0" izz="0.00085"/>
+    </inertial>
+    <visual name="end_effector_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://arm_6dof/meshes/end_effector.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="gripper_gray"/>
+    </visual>
+    <collision name="end_effector_collision">
+      <origin xyz="0 0 0.07" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.11 0.14"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="tool0_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.14" rpy="0 0 0"/>
+  </joint>
+  <link name="tool0"/>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="camera_link"/>
+    <origin xyz="0.055 0 0.03" rpy="0 -0.25 0"/>
+  </joint>
+  <link name="camera_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.12"/>
+      <inertia ixx="0.000087" ixy="0" ixz="0" iyy="0.000015" iyz="0" izz="0.00009"/>
+    </inertial>
+    <visual name="camera_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.09 0.025"/></geometry>
+      <material name="cam_black"/>
+    </visual>
+    <collision name="camera_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.09 0.025"/></geometry>
+    </collision>
+  </link>
+</robot>

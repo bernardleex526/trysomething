@@ -1,0 +1,203 @@
+can_buses:
+  - interface: can0
+    bustype: socketcan
+    bitrate: 1000000
+    description: "Front legs bus (FL + FR, 8 motors)"
+  - interface: can1
+    bustype: socketcan
+    bitrate: 1000000
+    description: "Rear legs bus (RL + RR, 8 motors)"
+
+motors:
+  - joint: FL_hip_joint
+    bus: can0
+    motor_id: 1
+    feedback_id: 17
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 35.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-0.35, 0.35]
+  - joint: FL_thigh_joint
+    bus: can0
+    motor_id: 2
+    feedback_id: 18
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [0.25, 1.35]
+  - joint: FL_calf_joint
+    bus: can0
+    motor_id: 3
+    feedback_id: 19
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-2.10, -0.80]
+  - joint: FL_wheel_joint
+    bus: can0
+    motor_id: 4
+    feedback_id: 20
+    motor_type: hub_m3508
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 1.0
+    torque_limit: 18.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.50, 0.50]
+  - joint: FR_hip_joint
+    bus: can0
+    motor_id: 5
+    feedback_id: 21
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 35.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-0.35, 0.35]
+  - joint: FR_thigh_joint
+    bus: can0
+    motor_id: 6
+    feedback_id: 22
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [0.25, 1.35]
+  - joint: FR_calf_joint
+    bus: can0
+    motor_id: 7
+    feedback_id: 23
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-2.10, -0.80]
+  - joint: FR_wheel_joint
+    bus: can0
+    motor_id: 8
+    feedback_id: 24
+    motor_type: hub_m3508
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 1.0
+    torque_limit: 18.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.50, 0.50]
+  - joint: RL_hip_joint
+    bus: can1
+    motor_id: 1
+    feedback_id: 17
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 35.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-0.35, 0.35]
+  - joint: RL_thigh_joint
+    bus: can1
+    motor_id: 2
+    feedback_id: 18
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [0.25, 1.35]
+  - joint: RL_calf_joint
+    bus: can1
+    motor_id: 3
+    feedback_id: 19
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-2.10, -0.80]
+  - joint: RL_wheel_joint
+    bus: can1
+    motor_id: 4
+    feedback_id: 20
+    motor_type: hub_m3508
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 1.0
+    torque_limit: 18.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.50, 0.50]
+  - joint: RR_hip_joint
+    bus: can1
+    motor_id: 5
+    feedback_id: 21
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 35.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-0.35, 0.35]
+  - joint: RR_thigh_joint
+    bus: can1
+    motor_id: 6
+    feedback_id: 22
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [0.25, 1.35]
+  - joint: RR_calf_joint
+    bus: can1
+    motor_id: 7
+    feedback_id: 23
+    motor_type: dm_j8009
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 45.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-2.10, -0.80]
+  - joint: RR_wheel_joint
+    bus: can1
+    motor_id: 8
+    feedback_id: 24
+    motor_type: hub_m3508
+    direction: -1
+    zero_offset: 0.0
+    gear_ratio: 1.0
+    torque_limit: 18.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.50, 0.50]

@@ -1,0 +1,116 @@
+<mujoco model="wheel_legged_dog">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" gravity="0 0 -9.81"/>
+  <worldbody>
+    <body name="base_link" pos="0 0 0.45">
+      <inertial pos="0 0 0" mass="8" diaginertia="0.051467 0.222133 0.247467"/>
+      <geom name="base_chassis_geom" type="box" size="0.275 0.115 0.0675"/>
+      <body name="imu_link" pos="0 0 0.04">
+        <inertial pos="0 0 0" mass="0.05" diaginertia="0.000008 0.000008 0.000013"/>
+        <geom name="imu_geom" type="box" size="0.02 0.02 0.01"/>
+      </body>
+      <body name="lidar_link" pos="0.18 0 0.095">
+        <inertial pos="0 0 0" mass="0.35" diaginertia="0.00025 0.00025 0.000354"/>
+        <geom name="lidar_geom" type="cylinder" size="0.045 0.025"/>
+      </body>
+      <body name="FL_hip_link" pos="0.22 0.12 0">
+        <inertial pos="0 0.045 0" mass="0.75" diaginertia="0.001014 0.001013 0.001013"/>
+        <joint name="FL_hip_joint" type="hinge" axis="1 0 0" limited="true" range="-0.8 0.8" damping="0.2" frictionloss="0.1"/>
+        <geom name="FL_hip_geom" type="cylinder" pos="0 0.045 0" quat="0.70710678 0 0.70710678 0" size="0.052 0.045"/>
+        <body name="FL_thigh_link" pos="0 0.095 0">
+          <inertial pos="0 0 -0.115" mass="1.15" diaginertia="0.006114 0.006184 0.000318"/>
+          <joint name="FL_thigh_joint" type="hinge" axis="0 1 0" limited="true" range="-1.5 2.2" damping="0.2" frictionloss="0.1"/>
+          <geom name="FL_thigh_geom" type="box" pos="0 0 -0.125" size="0.0225 0.018 0.125"/>
+          <body name="FL_calf_link" pos="0 0 -0.25">
+            <inertial pos="0 0 -0.125" mass="0.45" diaginertia="0.00238 0.00238 0.000073"/>
+            <joint name="FL_calf_joint" type="hinge" axis="0 1 0" limited="true" range="-2.6 0.2" damping="0.2" frictionloss="0.1"/>
+            <geom name="FL_calf_geom" type="cylinder" pos="0 0 -0.125" size="0.018 0.125"/>
+            <body name="FL_wheel_link" pos="0 0.045 -0.25">
+              <inertial pos="0 0 0" mass="0.85" diaginertia="0.001699 0.003071 0.001699"/>
+              <joint name="FL_wheel_joint" type="hinge" axis="0 1 0" limited="false" damping="0.05" frictionloss="0.05"/>
+              <geom name="FL_wheel_geom" type="cylinder" quat="0.70710678 0.70710678 0 0" size="0.085 0.024"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="FR_hip_link" pos="0.22 -0.12 0">
+        <inertial pos="0 -0.045 0" mass="0.75" diaginertia="0.001014 0.001013 0.001013"/>
+        <joint name="FR_hip_joint" type="hinge" axis="1 0 0" limited="true" range="-0.8 0.8" damping="0.2" frictionloss="0.1"/>
+        <geom name="FR_hip_geom" type="cylinder" pos="0 -0.045 0" quat="0.70710678 0 0.70710678 0" size="0.052 0.045"/>
+        <body name="FR_thigh_link" pos="0 -0.095 0">
+          <inertial pos="0 0 -0.115" mass="1.15" diaginertia="0.006114 0.006184 0.000318"/>
+          <joint name="FR_thigh_joint" type="hinge" axis="0 1 0" limited="true" range="-1.5 2.2" damping="0.2" frictionloss="0.1"/>
+          <geom name="FR_thigh_geom" type="box" pos="0 0 -0.125" size="0.0225 0.018 0.125"/>
+          <body name="FR_calf_link" pos="0 0 -0.25">
+            <inertial pos="0 0 -0.125" mass="0.45" diaginertia="0.00238 0.00238 0.000073"/>
+            <joint name="FR_calf_joint" type="hinge" axis="0 1 0" limited="true" range="-2.6 0.2" damping="0.2" frictionloss="0.1"/>
+            <geom name="FR_calf_geom" type="cylinder" pos="0 0 -0.125" size="0.018 0.125"/>
+            <body name="FR_wheel_link" pos="0 -0.045 -0.25">
+              <inertial pos="0 0 0" mass="0.85" diaginertia="0.001699 0.003071 0.001699"/>
+              <joint name="FR_wheel_joint" type="hinge" axis="0 1 0" limited="false" damping="0.05" frictionloss="0.05"/>
+              <geom name="FR_wheel_geom" type="cylinder" quat="0.70710678 0.70710678 0 0" size="0.085 0.024"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RL_hip_link" pos="-0.22 0.12 0">
+        <inertial pos="0 0.045 0" mass="0.75" diaginertia="0.001014 0.001013 0.001013"/>
+        <joint name="RL_hip_joint" type="hinge" axis="1 0 0" limited="true" range="-0.8 0.8" damping="0.2" frictionloss="0.1"/>
+        <geom name="RL_hip_geom" type="cylinder" pos="0 0.045 0" quat="0.70710678 0 0.70710678 0" size="0.052 0.045"/>
+        <body name="RL_thigh_link" pos="0 0.095 0">
+          <inertial pos="0 0 -0.115" mass="1.15" diaginertia="0.006114 0.006184 0.000318"/>
+          <joint name="RL_thigh_joint" type="hinge" axis="0 1 0" limited="true" range="-1.5 2.2" damping="0.2" frictionloss="0.1"/>
+          <geom name="RL_thigh_geom" type="box" pos="0 0 -0.125" size="0.0225 0.018 0.125"/>
+          <body name="RL_calf_link" pos="0 0 -0.25">
+            <inertial pos="0 0 -0.125" mass="0.45" diaginertia="0.00238 0.00238 0.000073"/>
+            <joint name="RL_calf_joint" type="hinge" axis="0 1 0" limited="true" range="-2.6 0.2" damping="0.2" frictionloss="0.1"/>
+            <geom name="RL_calf_geom" type="cylinder" pos="0 0 -0.125" size="0.018 0.125"/>
+            <body name="RL_wheel_link" pos="0 0.045 -0.25">
+              <inertial pos="0 0 0" mass="0.85" diaginertia="0.001699 0.003071 0.001699"/>
+              <joint name="RL_wheel_joint" type="hinge" axis="0 1 0" limited="false" damping="0.05" frictionloss="0.05"/>
+              <geom name="RL_wheel_geom" type="cylinder" quat="0.70710678 0.70710678 0 0" size="0.085 0.024"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RR_hip_link" pos="-0.22 -0.12 0">
+        <inertial pos="0 -0.045 0" mass="0.75" diaginertia="0.001014 0.001013 0.001013"/>
+        <joint name="RR_hip_joint" type="hinge" axis="1 0 0" limited="true" range="-0.8 0.8" damping="0.2" frictionloss="0.1"/>
+        <geom name="RR_hip_geom" type="cylinder" pos="0 -0.045 0" quat="0.70710678 0 0.70710678 0" size="0.052 0.045"/>
+        <body name="RR_thigh_link" pos="0 -0.095 0">
+          <inertial pos="0 0 -0.115" mass="1.15" diaginertia="0.006114 0.006184 0.000318"/>
+          <joint name="RR_thigh_joint" type="hinge" axis="0 1 0" limited="true" range="-1.5 2.2" damping="0.2" frictionloss="0.1"/>
+          <geom name="RR_thigh_geom" type="box" pos="0 0 -0.125" size="0.0225 0.018 0.125"/>
+          <body name="RR_calf_link" pos="0 0 -0.25">
+            <inertial pos="0 0 -0.125" mass="0.45" diaginertia="0.00238 0.00238 0.000073"/>
+            <joint name="RR_calf_joint" type="hinge" axis="0 1 0" limited="true" range="-2.6 0.2" damping="0.2" frictionloss="0.1"/>
+            <geom name="RR_calf_geom" type="cylinder" pos="0 0 -0.125" size="0.018 0.125"/>
+            <body name="RR_wheel_link" pos="0 -0.045 -0.25">
+              <inertial pos="0 0 0" mass="0.85" diaginertia="0.001699 0.003071 0.001699"/>
+              <joint name="RR_wheel_joint" type="hinge" axis="0 1 0" limited="false" damping="0.05" frictionloss="0.05"/>
+              <geom name="RR_wheel_geom" type="cylinder" quat="0.70710678 0.70710678 0 0" size="0.085 0.024"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="FL_hip_act" joint="FL_hip_joint" kp="40.0" kv="1.2" ctrlrange="-0.8 0.8" forcerange="-35.0 35.0"/>
+    <position name="FL_thigh_act" joint="FL_thigh_joint" kp="45.0" kv="1.5" ctrlrange="-1.5 2.2" forcerange="-45.0 45.0"/>
+    <position name="FL_calf_act" joint="FL_calf_joint" kp="45.0" kv="1.5" ctrlrange="-2.6 0.2" forcerange="-45.0 45.0"/>
+    <velocity name="FL_wheel_act" joint="FL_wheel_joint" kv="1.0" ctrlrange="-35.0 35.0" forcerange="-18.0 18.0"/>
+    <position name="FR_hip_act" joint="FR_hip_joint" kp="40.0" kv="1.2" ctrlrange="-0.8 0.8" forcerange="-35.0 35.0"/>
+    <position name="FR_thigh_act" joint="FR_thigh_joint" kp="45.0" kv="1.5" ctrlrange="-1.5 2.2" forcerange="-45.0 45.0"/>
+    <position name="FR_calf_act" joint="FR_calf_joint" kp="45.0" kv="1.5" ctrlrange="-2.6 0.2" forcerange="-45.0 45.0"/>
+    <velocity name="FR_wheel_act" joint="FR_wheel_joint" kv="1.0" ctrlrange="-35.0 35.0" forcerange="-18.0 18.0"/>
+    <position name="RL_hip_act" joint="RL_hip_joint" kp="40.0" kv="1.2" ctrlrange="-0.8 0.8" forcerange="-35.0 35.0"/>
+    <position name="RL_thigh_act" joint="RL_thigh_joint" kp="45.0" kv="1.5" ctrlrange="-1.5 2.2" forcerange="-45.0 45.0"/>
+    <position name="RL_calf_act" joint="RL_calf_joint" kp="45.0" kv="1.5" ctrlrange="-2.6 0.2" forcerange="-45.0 45.0"/>
+    <velocity name="RL_wheel_act" joint="RL_wheel_joint" kv="1.0" ctrlrange="-35.0 35.0" forcerange="-18.0 18.0"/>
+    <position name="RR_hip_act" joint="RR_hip_joint" kp="40.0" kv="1.2" ctrlrange="-0.8 0.8" forcerange="-35.0 35.0"/>
+    <position name="RR_thigh_act" joint="RR_thigh_joint" kp="45.0" kv="1.5" ctrlrange="-1.5 2.2" forcerange="-45.0 45.0"/>
+    <position name="RR_calf_act" joint="RR_calf_joint" kp="45.0" kv="1.5" ctrlrange="-2.6 0.2" forcerange="-45.0 45.0"/>
+    <velocity name="RR_wheel_act" joint="RR_wheel_joint" kv="1.0" ctrlrange="-35.0 35.0" forcerange="-18.0 18.0"/>
+  </actuator>
+</mujoco>

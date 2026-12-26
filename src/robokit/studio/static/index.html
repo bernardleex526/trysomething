@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoboKit Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/three/three.module.min.js",
+      "three/addons/": "/static/vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">RK</div>
+        <span class="brand-title">RoboKit Studio</span>
+        <span class="sep">/</span>
+        <span id="robot-name" class="robot-name">Loading…</span>
+        <span id="morphology-badge" class="pill pill-muted">—</span>
+        <span id="format-badge" class="pill pill-accent">—</span>
+      </div>
+      <div class="topbar-center">
+        <span id="status-mass" class="metric-chip">Mass: —</span>
+        <span id="status-dof" class="metric-chip">DOF: —</span>
+        <span id="status-doctor" class="pill pill-muted">Doctor: —</span>
+        <span id="status-sim2real" class="pill pill-muted">Sim2Real: —</span>
+      </div>
+      <div class="topbar-right">
+        <span class="offline-dot" title="100% offline local mode"></span>
+        <span class="offline-label">Offline</span>
+        <button id="btn-export-open" class="btn btn-primary" type="button">Export / Copy</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Tree / Doctor / Sim2Real -->
+      <aside class="panel panel-left">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-left-tab="tree" role="tab" aria-selected="true" type="button">
+            Tree
+          </button>
+          <button class="tab-btn" data-left-tab="doctor" role="tab" aria-selected="false" type="button">
+            Doctor <span id="badge-doctor-count" class="count-badge">0</span>
+          </button>
+          <button class="tab-btn" data-left-tab="sim2real" role="tab" aria-selected="false" type="button">
+            Sim2Real <span id="badge-sim2real-count" class="count-badge">0</span>
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <!-- Tree Tab -->
+          <section id="tab-tree" class="tab-pane active">
+            <div class="pane-toolbar">
+              <input id="tree-filter" class="input-sm" type="search" placeholder="Filter links or joints…">
+              <button id="btn-clear-selection" class="btn btn-ghost btn-xs" type="button" title="Clear highlight">Clear</button>
+            </div>
+            <div id="tree-container" class="tree-container"></div>
+          </section>
+
+          <!-- Doctor Tab -->
+          <section id="tab-doctor" class="tab-pane">
+            <div id="doctor-summary-card" class="summary-strip"></div>
+            <div id="doctor-modules" class="mini-section"></div>
+            <div id="doctor-issues" class="issues-list"></div>
+          </section>
+
+          <!-- Sim2Real Tab -->
+          <section id="tab-sim2real" class="tab-pane">
+            <div id="sim2real-summary-card" class="summary-strip"></div>
+            <div id="sim2real-issues" class="issues-list"></div>
+            <div id="sim2real-alignment" class="mini-section"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Panel: 3D Viewport -->
+      <section class="viewport-panel" id="viewport-container">
+        <canvas id="studio-canvas"></canvas>
+
+        <!-- WebGL Fallback -->
+        <div id="webgl-fallback" class="webgl-fallback hidden">
+          <h3>WebGL Unavailable</h3>
+          <p id="webgl-fallback-msg">Could not initialize a 3D rendering context in this browser.</p>
+        </div>
+
+        <!-- Floating HUD: Top Left Telemetry -->
+        <div class="hud hud-top-left">
+          <div class="hud-stat">
+            <span class="hud-label">Mass</span>
+            <span id="hud-mass" class="hud-val">—</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">CoM (m)</span>
+            <span id="hud-com" class="hud-val">—</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Ground Z</span>
+            <span id="hud-ground-z" class="hud-val">—</span>
+          </div>
+          <div id="hud-selection-row" class="hud-stat hidden">
+            <span class="hud-label">Selected</span>
+            <span id="hud-selection" class="hud-val accent-text">—</span>
+          </div>
+        </div>
+
+        <!-- Floating HUD: Top Right Camera Presets -->
+        <div class="hud hud-top-right">
+          <div class="btn-group">
+            <button class="btn btn-hud" data-cam="iso" type="button">Iso</button>
+            <button class="btn btn-hud" data-cam="front" type="button">Front</button>
+            <button class="btn btn-hud" data-cam="side" type="button">Side</button>
+            <button class="btn btn-hud" data-cam="top" type="button">Top</button>
+            <button class="btn btn-hud" data-cam="reset" type="button">Reset</button>
+          </div>
+        </div>
+
+        <!-- Floating HUD: Bottom Display Toggles -->
+        <div class="hud hud-bottom-center">
+          <div class="toggle-strip">
+            <button id="toggle-visual" class="toggle-btn active" type="button">Visual</button>
+            <button id="toggle-collision" class="toggle-btn" type="button">Collision</button>
+            <button id="toggle-collision-overlay" class="toggle-btn" type="button">Collision Overlay</button>
+            <button id="toggle-tf-axes" class="toggle-btn" type="button">TF Axes</button>
+            <button id="toggle-joint-axes" class="toggle-btn" type="button">Joint Axes</button>
+            <button id="toggle-com" class="toggle-btn active" type="button">CoM &amp; Projection</button>
+            <button id="toggle-wheel-spin" class="toggle-btn" type="button">Wheel Spin</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Poses, Sliders, FK & Symmetry -->
+      <aside class="panel panel-right">
+        <div class="panel-body">
+          <!-- Pose Presets -->
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Pose Presets</span>
+              <span id="active-pose-label" class="card-meta">zero</span>
+            </div>
+            <div id="pose-presets-bar" class="preset-bar"></div>
+          </section>
+
+          <!-- Joint Sliders -->
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Joint Controls</span>
+              <span id="joint-count-meta" class="card-meta">0 joints</span>
+            </div>
+            <div id="joint-groups-container" class="joint-groups"></div>
+          </section>
+
+          <!-- FK Readout -->
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Forward Kinematics</span>
+              <span class="card-meta">End-Effectors</span>
+            </div>
+            <div id="ee-selector" class="ee-selector"></div>
+            <div class="table-wrap">
+              <table class="data-table" id="fk-table">
+                <thead>
+                  <tr>
+                    <th>Link</th>
+                    <th>XYZ (m)</th>
+                    <th>RPY (deg)</th>
+                    <th>Quat (xyzw)</th>
+                  </tr>
+                </thead>
+                <tbody id="fk-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- L/R Symmetry Delta -->
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">L/R Symmetry Delta</span>
+              <span id="symmetry-meta" class="card-meta">0 pairs</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="symmetry-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Axis</th>
+                    <th>Norm (m)</th>
+                    <th>dx / dy / dz</th>
+                  </tr>
+                </thead>
+                <tbody id="symmetry-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Export / Copy Modal -->
+    <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="export-modal-title" class="modal-title">Export Configuration / Pose</h2>
+            <p class="modal-subtitle">Generate deployment-ready snippets from the current joint state</p>
+          </div>
+          <button id="btn-export-close" class="btn btn-ghost btn-xs" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-controls">
+          <div class="format-tabs" role="tablist">
+            <button class="fmt-tab active" data-format="yaml" type="button">YAML</button>
+            <button class="fmt-tab" data-format="cpp" type="button">C++</button>
+            <button class="fmt-tab" data-format="python" type="button">Python</button>
+            <button class="fmt-tab" data-format="isaac" type="button">Isaac Lab</button>
+            <button class="fmt-tab" data-format="mujoco" type="button">MuJoCo</button>
+          </div>
+          <div class="pose-name-field">
+            <label for="export-pose-name">Pose</label>
+            <input id="export-pose-name" class="input-sm" type="text" value="tuned">
+          </div>
+          <button id="btn-export-copy" class="btn btn-primary btn-xs" type="button">Copy</button>
+        </div>
+        <pre id="export-code-output" class="code-viewer">Loading…</pre>
+        <div id="export-toast" class="export-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

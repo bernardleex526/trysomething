@@ -1,0 +1,53 @@
+<mujoco model="arm_6dof">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" gravity="0 0 -9.81"/>
+  <worldbody>
+    <body name="base_link" pos="0 0 0">
+      <inertial pos="0 0 0.04" mass="2.8" diaginertia="0.007811 0.007811 0.012635"/>
+      <geom name="base_geom" type="cylinder" pos="0 0 0.04" size="0.095 0.04"/>
+      <body name="link1" pos="0 0 0.08">
+        <inertial pos="0 0 0.06" mass="1.8" diaginertia="0.004061 0.004061 0.003803"/>
+        <joint name="joint1" type="hinge" axis="0 0 1" limited="true" range="-3.14159 3.14159" damping="0.5" frictionloss="0.2"/>
+        <geom name="link1_geom" type="cylinder" pos="0 0 0.06" size="0.065 0.06"/>
+        <body name="link2" pos="0 0 0.12">
+          <inertial pos="0 0 0.18" mass="2.4" diaginertia="0.026765 0.026765 0.00169"/>
+          <joint name="joint2" type="hinge" axis="0 1 0" limited="true" range="-2.35619 2.35619" damping="0.5" frictionloss="0.2"/>
+          <geom name="link2_geom" type="box" pos="0 0 0.18" size="0.0325 0.0325 0.18"/>
+          <body name="link3" pos="0 0 0.36">
+            <inertial pos="0 0 0.15" mass="1.4" diaginertia="0.011117 0.011117 0.001235"/>
+            <joint name="joint3" type="hinge" axis="0 1 0" limited="true" range="-2.61799 2.61799" damping="0.3" frictionloss="0.15"/>
+            <geom name="link3_geom" type="cylinder" pos="0 0 0.15" size="0.042 0.15"/>
+            <body name="link4" pos="0 0 0.30">
+              <inertial pos="0 0 0.05" mass="0.75" diaginertia="0.000868 0.000868 0.000486"/>
+              <joint name="joint4" type="hinge" axis="0 0 1" limited="true" range="-3.14159 3.14159" damping="0.2" frictionloss="0.1"/>
+              <geom name="link4_geom" type="cylinder" pos="0 0 0.05" size="0.036 0.05"/>
+              <body name="link5" pos="0 0 0.10">
+                <inertial pos="0 0 0.045" mass="0.55" diaginertia="0.000512 0.000512 0.000282"/>
+                <joint name="joint5" type="hinge" axis="0 1 0" limited="true" range="-2.0944 2.0944" damping="0.2" frictionloss="0.1"/>
+                <geom name="link5_geom" type="cylinder" pos="0 0 0.045" size="0.032 0.045"/>
+                <body name="link6" pos="0 0 0.09">
+                  <inertial pos="0 0 0.07" mass="0.65" diaginertia="0.001717 0.001257 0.00085"/>
+                  <joint name="joint6" type="hinge" axis="0 0 1" limited="true" range="-3.14159 3.14159" damping="0.15" frictionloss="0.08"/>
+                  <geom name="link6_geom" type="box" pos="0 0 0.07" size="0.03 0.055 0.07"/>
+                  <body name="tool0" pos="0 0 0.14"/>
+                  <body name="camera_link" pos="0.055 0 0.03" euler="0 -0.25 0">
+                    <inertial pos="0 0 0" mass="0.12" diaginertia="0.000087 0.000015 0.00009"/>
+                    <geom name="camera_geom" type="box" size="0.015 0.045 0.0125"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="joint1_act" joint="joint1" kp="120.0" kv="8.0" ctrlrange="-3.14159 3.14159" forcerange="-80.0 80.0"/>
+    <position name="joint2_act" joint="joint2" kp="120.0" kv="8.0" ctrlrange="-2.35619 2.35619" forcerange="-80.0 80.0"/>
+    <position name="joint3_act" joint="joint3" kp="90.0" kv="6.0" ctrlrange="-2.61799 2.61799" forcerange="-50.0 50.0"/>
+    <position name="joint4_act" joint="joint4" kp="45.0" kv="3.0" ctrlrange="-3.14159 3.14159" forcerange="-25.0 25.0"/>
+    <position name="joint5_act" joint="joint5" kp="45.0" kv="3.0" ctrlrange="-2.0944 2.0944" forcerange="-25.0 25.0"/>
+    <position name="joint6_act" joint="joint6" kp="30.0" kv="2.0" ctrlrange="-3.14159 3.14159" forcerange="-18.0 18.0"/>
+  </actuator>
+</mujoco>

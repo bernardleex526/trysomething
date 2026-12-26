@@ -1,0 +1,483 @@
+<?xml version="1.0"?>
+<robot name="wheel_legged_dog">
+  <material name="chassis_slate"><color rgba="0.20 0.25 0.32 1.0"/></material>
+  <material name="accent_orange"><color rgba="0.90 0.48 0.14 1.0"/></material>
+  <material name="metal_gray"><color rgba="0.58 0.62 0.68 1.0"/></material>
+  <material name="dark_alloy"><color rgba="0.28 0.31 0.36 1.0"/></material>
+  <material name="tire_black"><color rgba="0.14 0.15 0.17 1.0"/></material>
+  <material name="sensor_blue"><color rgba="0.16 0.48 0.78 1.0"/></material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="8"/>
+      <inertia ixx="0.051467" ixy="0" ixz="0" iyy="0.222133" iyz="0" izz="0.247467"/>
+    </inertial>
+    <visual name="base_chassis_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://wheel_legged_dog/meshes/base_chassis.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="chassis_slate"/>
+    </visual>
+    <collision name="base_chassis_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.55 0.23 0.135"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.04" rpy="0 0 0"/>
+  </joint>
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000013"/>
+    </inertial>
+    <visual name="imu_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.02"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision name="imu_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.02"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.18 0 0.095" rpy="0 0 0"/>
+  </joint>
+  <link name="lidar_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.35"/>
+      <inertia ixx="0.00025" ixy="0" ixz="0" iyy="0.00025" iyz="0" izz="0.000354"/>
+    </inertial>
+    <visual name="lidar_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.05"/></geometry>
+      <material name="sensor_blue"/>
+    </visual>
+    <collision name="lidar_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.05"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ================= FL LEG ================= -->
+  <joint name="FL_hip_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="FL_hip_link"/>
+    <origin xyz="0.22 0.12 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.8" upper="0.8" effort="35" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FL_hip_link">
+    <inertial>
+      <origin xyz="0 0.045 0" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.001014" ixy="0" ixz="0" iyy="0.001013" iyz="0" izz="0.001013"/>
+    </inertial>
+    <visual name="FL_hip_visual">
+      <origin xyz="0 0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+      <material name="dark_alloy"/>
+    </visual>
+    <collision name="FL_hip_collision">
+      <origin xyz="0 0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FL_thigh_joint" type="revolute">
+    <parent link="FL_hip_link"/>
+    <child link="FL_thigh_link"/>
+    <origin xyz="0 0.095 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="2.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FL_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0"/>
+      <mass value="1.15"/>
+      <inertia ixx="0.006114" ixy="0" ixz="0" iyy="0.006184" iyz="0" izz="0.000318"/>
+    </inertial>
+    <visual name="FL_thigh_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.036 0.25"/></geometry>
+      <material name="metal_gray"/>
+    </visual>
+    <collision name="FL_thigh_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.042 0.034 0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FL_calf_joint" type="revolute">
+    <parent link="FL_thigh_link"/>
+    <child link="FL_calf_link"/>
+    <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="0.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FL_calf_link">
+    <inertial>
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.00238" ixy="0" ixz="0" iyy="0.00238" iyz="0" izz="0.000073"/>
+    </inertial>
+    <visual name="FL_calf_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.25"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision name="FL_calf_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.017" length="0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FL_wheel_joint" type="continuous">
+    <parent link="FL_calf_link"/>
+    <child link="FL_wheel_link"/>
+    <origin xyz="0 0.045 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="18" velocity="35"/>
+    <dynamics damping="0.05" friction="0.05"/>
+  </joint>
+  <link name="FL_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.001699" ixy="0" ixz="0" iyy="0.003071" iyz="0" izz="0.001699"/>
+    </inertial>
+    <visual name="FL_wheel_visual">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="package://wheel_legged_dog/meshes/wheel_rim.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="tire_black"/>
+    </visual>
+    <collision name="FL_wheel_collision">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.048"/></geometry>
+    </collision>
+  </link>
+  <!-- ================= FR LEG ================= -->
+  <joint name="FR_hip_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="FR_hip_link"/>
+    <origin xyz="0.22 -0.12 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.8" upper="0.8" effort="35" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FR_hip_link">
+    <inertial>
+      <origin xyz="0 -0.045 0" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.001014" ixy="0" ixz="0" iyy="0.001013" iyz="0" izz="0.001013"/>
+    </inertial>
+    <visual name="FR_hip_visual">
+      <origin xyz="0 -0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+      <material name="dark_alloy"/>
+    </visual>
+    <collision name="FR_hip_collision">
+      <origin xyz="0 -0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FR_thigh_joint" type="revolute">
+    <parent link="FR_hip_link"/>
+    <child link="FR_thigh_link"/>
+    <origin xyz="0 -0.095 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="2.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FR_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0"/>
+      <mass value="1.15"/>
+      <inertia ixx="0.006114" ixy="0" ixz="0" iyy="0.006184" iyz="0" izz="0.000318"/>
+    </inertial>
+    <visual name="FR_thigh_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.036 0.25"/></geometry>
+      <material name="metal_gray"/>
+    </visual>
+    <collision name="FR_thigh_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.042 0.034 0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FR_calf_joint" type="revolute">
+    <parent link="FR_thigh_link"/>
+    <child link="FR_calf_link"/>
+    <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="0.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="FR_calf_link">
+    <inertial>
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.00238" ixy="0" ixz="0" iyy="0.00238" iyz="0" izz="0.000073"/>
+    </inertial>
+    <visual name="FR_calf_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.25"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision name="FR_calf_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.017" length="0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="FR_wheel_joint" type="continuous">
+    <parent link="FR_calf_link"/>
+    <child link="FR_wheel_link"/>
+    <origin xyz="0 -0.045 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="18" velocity="35"/>
+    <dynamics damping="0.05" friction="0.05"/>
+  </joint>
+  <link name="FR_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.001699" ixy="0" ixz="0" iyy="0.003071" iyz="0" izz="0.001699"/>
+    </inertial>
+    <visual name="FR_wheel_visual">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="package://wheel_legged_dog/meshes/wheel_rim.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="tire_black"/>
+    </visual>
+    <collision name="FR_wheel_collision">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.048"/></geometry>
+    </collision>
+  </link>
+  <!-- ================= RL LEG ================= -->
+  <joint name="RL_hip_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="RL_hip_link"/>
+    <origin xyz="-0.22 0.12 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.8" upper="0.8" effort="35" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RL_hip_link">
+    <inertial>
+      <origin xyz="0 0.045 0" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.001014" ixy="0" ixz="0" iyy="0.001013" iyz="0" izz="0.001013"/>
+    </inertial>
+    <visual name="RL_hip_visual">
+      <origin xyz="0 0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+      <material name="dark_alloy"/>
+    </visual>
+    <collision name="RL_hip_collision">
+      <origin xyz="0 0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RL_thigh_joint" type="revolute">
+    <parent link="RL_hip_link"/>
+    <child link="RL_thigh_link"/>
+    <origin xyz="0 0.095 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="2.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RL_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0"/>
+      <mass value="1.15"/>
+      <inertia ixx="0.006114" ixy="0" ixz="0" iyy="0.006184" iyz="0" izz="0.000318"/>
+    </inertial>
+    <visual name="RL_thigh_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.036 0.25"/></geometry>
+      <material name="metal_gray"/>
+    </visual>
+    <collision name="RL_thigh_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.042 0.034 0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RL_calf_joint" type="revolute">
+    <parent link="RL_thigh_link"/>
+    <child link="RL_calf_link"/>
+    <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="0.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RL_calf_link">
+    <inertial>
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.00238" ixy="0" ixz="0" iyy="0.00238" iyz="0" izz="0.000073"/>
+    </inertial>
+    <visual name="RL_calf_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.25"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision name="RL_calf_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.017" length="0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RL_wheel_joint" type="continuous">
+    <parent link="RL_calf_link"/>
+    <child link="RL_wheel_link"/>
+    <origin xyz="0 0.045 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="18" velocity="35"/>
+    <dynamics damping="0.05" friction="0.05"/>
+  </joint>
+  <link name="RL_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.001699" ixy="0" ixz="0" iyy="0.003071" iyz="0" izz="0.001699"/>
+    </inertial>
+    <visual name="RL_wheel_visual">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="package://wheel_legged_dog/meshes/wheel_rim.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="tire_black"/>
+    </visual>
+    <collision name="RL_wheel_collision">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.048"/></geometry>
+    </collision>
+  </link>
+  <!-- ================= RR LEG ================= -->
+  <joint name="RR_hip_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="RR_hip_link"/>
+    <origin xyz="-0.22 -0.12 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.8" upper="0.8" effort="35" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RR_hip_link">
+    <inertial>
+      <origin xyz="0 -0.045 0" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.001014" ixy="0" ixz="0" iyy="0.001013" iyz="0" izz="0.001013"/>
+    </inertial>
+    <visual name="RR_hip_visual">
+      <origin xyz="0 -0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+      <material name="dark_alloy"/>
+    </visual>
+    <collision name="RR_hip_collision">
+      <origin xyz="0 -0.045 0" rpy="0 1.57079632679 0"/>
+      <geometry><cylinder radius="0.052" length="0.09"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RR_thigh_joint" type="revolute">
+    <parent link="RR_hip_link"/>
+    <child link="RR_thigh_link"/>
+    <origin xyz="0 -0.095 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="2.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RR_thigh_link">
+    <inertial>
+      <origin xyz="0 0 -0.115" rpy="0 0 0"/>
+      <mass value="1.15"/>
+      <inertia ixx="0.006114" ixy="0" ixz="0" iyy="0.006184" iyz="0" izz="0.000318"/>
+    </inertial>
+    <visual name="RR_thigh_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.036 0.25"/></geometry>
+      <material name="metal_gray"/>
+    </visual>
+    <collision name="RR_thigh_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><box size="0.042 0.034 0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RR_calf_joint" type="revolute">
+    <parent link="RR_thigh_link"/>
+    <child link="RR_calf_link"/>
+    <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="0.2" effort="45" velocity="20"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+  <link name="RR_calf_link">
+    <inertial>
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.00238" ixy="0" ixz="0" iyy="0.00238" iyz="0" izz="0.000073"/>
+    </inertial>
+    <visual name="RR_calf_visual">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.25"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision name="RR_calf_collision">
+      <origin xyz="0 0 -0.125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.017" length="0.24"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="RR_wheel_joint" type="continuous">
+    <parent link="RR_calf_link"/>
+    <child link="RR_wheel_link"/>
+    <origin xyz="0 -0.045 -0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="18" velocity="35"/>
+    <dynamics damping="0.05" friction="0.05"/>
+  </joint>
+  <link name="RR_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.001699" ixy="0" ixz="0" iyy="0.003071" iyz="0" izz="0.001699"/>
+    </inertial>
+    <visual name="RR_wheel_visual">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <mesh filename="package://wheel_legged_dog/meshes/wheel_rim.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="tire_black"/>
+    </visual>
+    <collision name="RR_wheel_collision">
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.085" length="0.048"/></geometry>
+    </collision>
+  </link>
+</robot>

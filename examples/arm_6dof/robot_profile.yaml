@@ -1,0 +1,76 @@
+schema_version: "1.0"
+name: arm_6dof
+morphology: arm
+base_link: base_link
+urdf: urdf/arm_6dof.urdf
+mjcf: mjcf/arm_6dof.xml
+rl_config: configs/rl_policy.yaml
+can_mapping: configs/can_mapping.yaml
+
+wheel_joints: []
+
+module_groups:
+  base:
+    - base_link
+  arm:
+    - link1
+    - link2
+    - link3
+    - link4
+    - link5
+    - link6
+  sensors:
+    - camera_link
+
+symmetry_pairs: []
+
+end_effectors:
+  - tool0
+  - camera_link
+
+poses:
+  zero:
+    joint1: 0.0
+    joint2: 0.0
+    joint3: 0.0
+    joint4: 0.0
+    joint5: 0.0
+    joint6: 0.0
+  home:
+    joint1: 0.0
+    joint2: -0.45
+    joint3: 1.15
+    joint4: 0.0
+    joint5: 0.87
+    joint6: 0.0
+  ready:
+    joint1: 0.45
+    joint2: -0.75
+    joint3: 1.45
+    joint4: -0.25
+    joint5: 0.70
+    joint6: 0.35
+
+rules:
+  DEFAULT_POS_LOW_MARGIN:
+    severity: warn
+    threshold: 0.05
+
+preflight:
+  ros_distro_hint: auto
+  expected_topics:
+    - topic: /joint_states
+      msg_type: sensor_msgs/msg/JointState
+      min_hz: 100.0
+      max_jitter_ms: 5.0
+      required: true
+    - topic: /camera/color/image_raw
+      msg_type: sensor_msgs/msg/Image
+      min_hz: 15.0
+      max_jitter_ms: 25.0
+      required: false
+  required_tf_chains:
+    - [base_link, tool0]
+    - [base_link, camera_link]
+  imu_topic: null
+  imu_gravity_tol: 0.5

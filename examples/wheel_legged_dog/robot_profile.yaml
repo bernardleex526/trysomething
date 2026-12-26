@@ -1,0 +1,191 @@
+schema_version: "1.0"
+name: wheel_legged_dog
+morphology: wheel_legged
+base_link: base_link
+urdf: urdf/wheel_legged_dog.urdf
+mjcf: mjcf/wheel_legged_dog.xml
+rl_config: configs/rl_policy.yaml
+can_mapping: configs/can_mapping.yaml
+
+wheel_joints:
+  - FL_wheel_joint
+  - FR_wheel_joint
+  - RL_wheel_joint
+  - RR_wheel_joint
+
+module_groups:
+  base:
+    - base_link
+  sensors:
+    - imu_link
+    - lidar_link
+  legs:
+    - FL_hip_link
+    - FL_thigh_link
+    - FL_calf_link
+    - FR_hip_link
+    - FR_thigh_link
+    - FR_calf_link
+    - RL_hip_link
+    - RL_thigh_link
+    - RL_calf_link
+    - RR_hip_link
+    - RR_thigh_link
+    - RR_calf_link
+  wheels:
+    - FL_wheel_link
+    - FR_wheel_link
+    - RL_wheel_link
+    - RR_wheel_link
+
+symmetry_pairs:
+  - left: FL_hip_link
+    right: FR_hip_link
+    mirror_axis: y
+  - left: FL_thigh_link
+    right: FR_thigh_link
+    mirror_axis: y
+  - left: FL_calf_link
+    right: FR_calf_link
+    mirror_axis: y
+  - left: FL_wheel_link
+    right: FR_wheel_link
+    mirror_axis: y
+  - left: FL_hip_joint
+    right: FR_hip_joint
+    mirror_axis: y
+  - left: FL_thigh_joint
+    right: FR_thigh_joint
+    mirror_axis: y
+  - left: FL_calf_joint
+    right: FR_calf_joint
+    mirror_axis: y
+  - left: FL_wheel_joint
+    right: FR_wheel_joint
+    mirror_axis: y
+  - left: RL_hip_link
+    right: RR_hip_link
+    mirror_axis: y
+  - left: RL_thigh_link
+    right: RR_thigh_link
+    mirror_axis: y
+  - left: RL_calf_link
+    right: RR_calf_link
+    mirror_axis: y
+  - left: RL_wheel_link
+    right: RR_wheel_link
+    mirror_axis: y
+  - left: RL_hip_joint
+    right: RR_hip_joint
+    mirror_axis: y
+  - left: RL_thigh_joint
+    right: RR_thigh_joint
+    mirror_axis: y
+  - left: RL_calf_joint
+    right: RR_calf_joint
+    mirror_axis: y
+  - left: RL_wheel_joint
+    right: RR_wheel_joint
+    mirror_axis: y
+
+end_effectors:
+  - FL_wheel_link
+  - FR_wheel_link
+  - RL_wheel_link
+  - RR_wheel_link
+
+poses:
+  zero:
+    FL_hip_joint: 0.0
+    FL_thigh_joint: 0.0
+    FL_calf_joint: 0.0
+    FL_wheel_joint: 0.0
+    FR_hip_joint: 0.0
+    FR_thigh_joint: 0.0
+    FR_calf_joint: 0.0
+    FR_wheel_joint: 0.0
+    RL_hip_joint: 0.0
+    RL_thigh_joint: 0.0
+    RL_calf_joint: 0.0
+    RL_wheel_joint: 0.0
+    RR_hip_joint: 0.0
+    RR_thigh_joint: 0.0
+    RR_calf_joint: 0.0
+    RR_wheel_joint: 0.0
+  stand:
+    FL_hip_joint: 0.0
+    FL_thigh_joint: 0.75
+    FL_calf_joint: -1.5
+    FL_wheel_joint: 0.0
+    FR_hip_joint: 0.0
+    FR_thigh_joint: 0.75
+    FR_calf_joint: -1.5
+    FR_wheel_joint: 0.0
+    RL_hip_joint: 0.0
+    RL_thigh_joint: 0.75
+    RL_calf_joint: -1.5
+    RL_wheel_joint: 0.0
+    RR_hip_joint: 0.0
+    RR_thigh_joint: 0.75
+    RR_calf_joint: -1.5
+    RR_wheel_joint: 0.0
+  crouch:
+    FL_hip_joint: 0.0
+    FL_thigh_joint: 1.15
+    FL_calf_joint: -2.3
+    FL_wheel_joint: 0.0
+    FR_hip_joint: 0.0
+    FR_thigh_joint: 1.15
+    FR_calf_joint: -2.3
+    FR_wheel_joint: 0.0
+    RL_hip_joint: 0.0
+    RL_thigh_joint: 1.15
+    RL_calf_joint: -2.3
+    RL_wheel_joint: 0.0
+    RR_hip_joint: 0.0
+    RR_thigh_joint: 1.15
+    RR_calf_joint: -2.3
+    RR_wheel_joint: 0.0
+
+rules:
+  SYMMETRY_MASS_MISMATCH:
+    severity: warn
+    threshold: 0.02
+  SYMMETRY_COM_MISMATCH:
+    severity: warn
+    threshold: 0.005
+  DEFAULT_POS_LOW_MARGIN:
+    severity: warn
+    threshold: 0.05
+
+preflight:
+  ros_distro_hint: auto
+  expected_topics:
+    - topic: /joint_states
+      msg_type: sensor_msgs/msg/JointState
+      min_hz: 100.0
+      max_jitter_ms: 5.0
+      required: true
+    - topic: /imu/data
+      msg_type: sensor_msgs/msg/Imu
+      min_hz: 200.0
+      max_jitter_ms: 3.0
+      required: true
+    - topic: /scan
+      msg_type: sensor_msgs/msg/LaserScan
+      min_hz: 10.0
+      max_jitter_ms: 25.0
+      required: false
+    - topic: /cmd_vel
+      msg_type: geometry_msgs/msg/Twist
+      min_hz: 10.0
+      max_jitter_ms: 50.0
+      required: false
+  required_tf_chains:
+    - [odom, base_link]
+    - [base_link, imu_link]
+    - [base_link, lidar_link]
+    - [base_link, FL_wheel_link]
+    - [base_link, FR_wheel_link]
+  imu_topic: /imu/data
+  imu_gravity_tol: 0.5

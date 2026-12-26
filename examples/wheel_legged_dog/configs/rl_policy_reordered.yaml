@@ -1,0 +1,55 @@
+# Demo RL policy config with reordered joints (grouped by hip/thigh/calf/wheel)
+# for verifying robokit `index_maps` remapping (urdf_to_rl / rl_to_urdf).
+framework_hint: legged_gym
+dof_names:
+  - FL_hip_joint
+  - FR_hip_joint
+  - RL_hip_joint
+  - RR_hip_joint
+  - FL_thigh_joint
+  - FR_thigh_joint
+  - RL_thigh_joint
+  - RR_thigh_joint
+  - FL_calf_joint
+  - FR_calf_joint
+  - RL_calf_joint
+  - RR_calf_joint
+  - FL_wheel_joint
+  - FR_wheel_joint
+  - RL_wheel_joint
+  - RR_wheel_joint
+sim:
+  dt: 0.005
+init_state:
+  default_joint_angles:
+    ".*_hip_joint": 0.0
+    ".*_thigh_joint": 0.75
+    ".*_calf_joint": -1.50
+    ".*_wheel_joint": 0.0
+control:
+  decimation: 4
+  stiffness:
+    ".*_hip_joint": 40.0
+    ".*_thigh_joint": 45.0
+    ".*_calf_joint": 45.0
+    ".*_wheel_joint": 0.0
+  damping:
+    ".*_hip_joint": 1.2
+    ".*_thigh_joint": 1.5
+    ".*_calf_joint": 1.5
+    ".*_wheel_joint": 1.0
+  action_scale:
+    ".*_hip_joint": 0.25
+    ".*_thigh_joint": 0.25
+    ".*_calf_joint": 0.25
+    ".*_wheel_joint": 5.0
+torque_limits:
+  ".*_hip_joint": 35.0
+  ".*_thigh_joint": 45.0
+  ".*_calf_joint": 45.0
+  ".*_wheel_joint": 18.0
+velocity_limits:
+  ".*_hip_joint": 20.0
+  ".*_thigh_joint": 20.0
+  ".*_calf_joint": 20.0
+  ".*_wheel_joint": 35.0

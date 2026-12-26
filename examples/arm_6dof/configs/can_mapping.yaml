@@ -1,0 +1,79 @@
+can_buses:
+  - interface: can0
+    bustype: socketcan
+    bitrate: 1000000
+    description: "6-DOF manipulator daisy-chain bus"
+
+motors:
+  - joint: joint1
+    bus: can0
+    motor_id: 1
+    feedback_id: 17
+    motor_type: dm_j10010
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 10.0
+    torque_limit: 80.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-0.8, 0.8]
+  - joint: joint2
+    bus: can0
+    motor_id: 2
+    feedback_id: 18
+    motor_type: dm_j10010
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 10.0
+    torque_limit: 80.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [-1.1, 0.2]
+  - joint: joint3
+    bus: can0
+    motor_id: 3
+    feedback_id: 19
+    motor_type: dm_j8009
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 9.0
+    torque_limit: 50.0
+    temp_warn_c: 65.0
+    temp_max_c: 80.0
+    safe_init_window: [0.4, 1.8]
+  - joint: joint4
+    bus: can0
+    motor_id: 4
+    feedback_id: 20
+    motor_type: dm_j4340
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 10.0
+    torque_limit: 25.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.8, 0.8]
+  - joint: joint5
+    bus: can0
+    motor_id: 5
+    feedback_id: 21
+    motor_type: dm_j4340
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 10.0
+    torque_limit: 25.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [0.2, 1.5]
+  - joint: joint6
+    bus: can0
+    motor_id: 6
+    feedback_id: 22
+    motor_type: dm_j4310
+    direction: 1
+    zero_offset: 0.0
+    gear_ratio: 10.0
+    torque_limit: 18.0
+    temp_warn_c: 60.0
+    temp_max_c: 75.0
+    safe_init_window: [-0.8, 0.8]
