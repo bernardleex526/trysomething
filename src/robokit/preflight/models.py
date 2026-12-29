@@ -5,18 +5,22 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from robokit.core.schema import CheckIssue, RobotProfile, Severity
 from robokit.preflight import PreflightResult
 
 
+BUILTIN_LAYERS = ("can", "ros2", "system")
+
+
 class GateVerdict(str, Enum):
-    """Top-level pre-enable safety gate verdict."""
+    """Top-level diagnostic verdict, not motor-enable authorization."""
 
     PASS = "PASS"
     WARN = "WARN"
     BLOCK = "BLOCK"
+    INCOMPLETE = "INCOMPLETE"
 
 
 class RawCanFrame(BaseModel):
@@ -147,7 +151,31 @@ class PreflightReport(BaseModel):
     system: SystemHealthStatus | None = None
     plugin_results: list[PreflightResult] = Field(default_factory=list)
     issues: list[CheckIssue] = Field(default_factory=list)
+    # Compatibility: passed means no blocking diagnostic, not permission to enable.
     passed: bool
+    motor_enable_authorized: Literal[False] = False
+
+    @computed_field
+    @property
+    def coverage(self) -> Literal["none", "partial", "full"]:
+        """Coverage of the three built-in layers, not proof of hardware safety."""
+        selected = set(self.layers_run)
+        if not selected:
+            return "none"
+        if set(BUILTIN_LAYERS) <= selected:
+            return "full"
+        return "partial"
+
+    @computed_field
+    @property
+    def evidence_scope(self) -> Literal["INCOMPLETE", "REHEARSAL", "PARTIAL", "LIVE_DIAGNOSTICS"]:
+        if self.coverage == "none":
+            return "INCOMPLETE"
+        if self.mode == "mock":
+            return "REHEARSAL"
+        if self.coverage == "partial":
+            return "PARTIAL"
+        return "LIVE_DIAGNOSTICS"
 
 
 def apply_rule_override(

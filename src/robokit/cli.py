@@ -796,10 +796,13 @@ def _render_preflight_report(report: object, console: Console) -> None:
     verdict = report.verdict.value  # type: ignore[attr-defined]
     if verdict == "PASS":
         banner_style = "bold green"
-        verdict_note = "SAFE TO ENABLE"
+        verdict_note = "SELECTED DIAGNOSTICS PASSED"
     elif verdict == "WARN":
         banner_style = "bold yellow"
         verdict_note = "CHECK WARNINGS"
+    elif verdict == "INCOMPLETE":
+        banner_style = "bold yellow"
+        verdict_note = "NO DIAGNOSTIC LAYERS SELECTED"
     else:
         banner_style = "bold red"
         verdict_note = "DO NOT ENABLE MOTORS"
@@ -815,6 +818,11 @@ def _render_preflight_report(report: object, console: Console) -> None:
         f"layers={report.layers_run}  "  # type: ignore[attr-defined]
         f"(errors={report.summary['error']}, warns={report.summary['warn']}, info={report.summary['info']})"  # type: ignore[attr-defined]
     )
+
+    console.print(
+        f"Evidence: {report.evidence_scope} | coverage={report.coverage}"  # type: ignore[attr-defined]
+    )
+    console.print("[bold]NO MOTOR ENABLE AUTHORIZATION[/]")
 
     if report.can_interfaces:  # type: ignore[attr-defined]
         can_table = Table(title="L1 CAN Interfaces")
@@ -1018,7 +1026,7 @@ def _render_preflight_report(report: object, console: Console) -> None:
 @click.option(
     "--strict",
     is_flag=True,
-    help="Exit with code 1 on WARN verdict (BLOCK always exits with code 2).",
+    help="Exit with code 1 on WARN (BLOCK=2, INCOMPLETE=3).",
 )
 def preflight_cmd(
     profile_path: Path | None,
@@ -1036,6 +1044,7 @@ def preflight_cmd(
     strict: bool,
 ) -> None:
     from robokit.preflight import FAULT_SCENARIOS, create_diagnostic_snapshot, run_preflight
+    from robokit.preflight.models import BUILTIN_LAYERS
 
     console = Console()
     if list_scenarios:
@@ -1061,11 +1070,11 @@ def preflight_cmd(
         _render_preflight_plan(prof, console)
         return
 
-    valid_layers = ("can", "ros2", "system")
+    valid_layers = BUILTIN_LAYERS
     if layers.strip().lower() == "all":
         selected = list(valid_layers)
     else:
-        selected = [item.strip().lower() for item in layers.split(",") if item.strip()]
+        selected = list(dict.fromkeys(item.strip().lower() for item in layers.split(",") if item.strip()))
         invalid = [item for item in selected if item not in valid_layers]
         if invalid:
             raise click.ClickException(

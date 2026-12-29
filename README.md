@@ -155,11 +155,17 @@ rk studio examples/wheel_legged_dog/urdf/wheel_legged_dog.urdf \
 
 ### 6. Tool 2 真机 / USB-CAN 上电前一键巡检 `rk preflight`
 
-默认采用 **100% 只读安全模式**（绝不发送任何 CAN 控制帧），按 **L1 SocketCAN 与电机反馈 → L2 ROS 2 话题/TF/IMU → L3 板载系统与时钟同步** 分层体检，并给出三级门禁结果与退出码：
+默认采用 **只读诊断模式**（不发送 CAN 控制帧），按 **L1 SocketCAN 与电机反馈 → L2 ROS 2 话题/TF/IMU → L3 板载系统与时钟同步** 分层体检，并给出诊断结果与退出码：
 
-- `PASS`（退出码 `0`）：可安全使能电机
+- `PASS`（退出码 `0`）：所选诊断项未产生错误或告警，不代表可以使能电机
 - `WARN`（默认退出码 `0`，`--strict` 下 `1`）：存在告警，需确认
-- `BLOCK`（退出码 `2`）：存在严重风险，**禁止使能电机**
+- `BLOCK`（退出码 `2`）：存在严重诊断问题，**不得据此使能电机**
+- `INCOMPLETE`（退出码 `3`）：未选择任何内置诊断层，不能作为通过结果
+
+报告及快照 manifest 同时提供 `mode`（live/mock）、`layers_run`、`coverage`（none/partial/full，指三个内置层的选择覆盖率）和 `evidence_scope`：
+`INCOMPLETE`（空检查）、`REHEARSAL`（离线模拟，可同时是部分覆盖）、`PARTIAL`（部分真实诊断）、`LIVE_DIAGNOSTICS`（三个层均选择的只读诊断）。
+`passed` 为兼容 CI 的诊断结果字段（PASS/WARN 为 true；BLOCK/INCOMPLETE 为 false），不等于使能授权；
+`motor_enable_authorized` 始终为 false。即使实机全层 PASS，也仅表示所选诊断项通过，必须按独立的硬件安全流程决定是否使能，不得将退出码、PASS 或截图当作使能许可。
 
 ```bash
 # 仅预览配置的检查项（不探测硬件）

@@ -177,3 +177,50 @@ def test_rk_preflight_cli_mock_scenarios_and_snapshot(tmp_path: Path) -> None:
     assert snap_tar.is_file()
     assert "Saved diagnostic snapshot" in res_json.stderr
 
+
+
+def test_rk_preflight_empty_diagnostics_is_incomplete() -> None:
+    result = _run_rk(
+        "preflight", "--profile", str(DOG_PROFILE),
+        "--skip-can", "--skip-ros2", "--skip-system", "--json",
+    )
+    report = json.loads(result.stdout)
+    assert result.returncode == 3
+    assert report["verdict"] == "INCOMPLETE"
+    assert report["layers_run"] == []
+    assert report["passed"] is False
+
+
+def test_rk_preflight_mock_reports_rehearsal_not_enable_clearance(tmp_path: Path) -> None:
+    result = _run_rk("preflight", "--mock", "--profile", str(DOG_PROFILE))
+    assert result.returncode == 0
+    assert "REHEARSAL" in result.stdout
+    assert "SAFE TO ENABLE" not in result.stdout
+    assert "NO MOTOR ENABLE AUTHORIZATION" in result.stdout
+
+    snapshot = tmp_path / "rehearsal"
+    result = _run_rk(
+        "preflight", "--mock", "--profile", str(DOG_PROFILE), "--layers", "can",
+        "--json", "--snapshot", str(snapshot),
+    )
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    manifest = json.loads((snapshot / "manifest.json").read_text())
+    for payload in (report, manifest):
+        assert payload["mode"] == "mock"
+        assert payload["coverage"] == "partial"
+        assert payload["evidence_scope"] == "REHEARSAL"
+        assert payload["motor_enable_authorized"] is False
+        assert payload["layers_run"] == ["can"]
+
+
+def test_rk_preflight_skip_removes_duplicate_layer_selections() -> None:
+    result = _run_rk(
+        "preflight", "--mock", "--profile", str(DOG_PROFILE),
+        "--layers", "can,can", "--skip-can", "--json",
+    )
+    report = json.loads(result.stdout)
+    assert result.returncode == 3
+    assert report["layers_run"] == []
+    assert report["evidence_scope"] == "INCOMPLETE"
+    assert report["motor_enable_authorized"] is False

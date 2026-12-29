@@ -52,6 +52,9 @@ def test_all_14_mock_scenarios_wheel_legged_dog(scenario: str) -> None:
     assert report.verdict == expected_verdict
     assert report.exit_code == expected_exit
     assert report.passed is (expected_verdict != GateVerdict.BLOCK)
+    assert report.evidence_scope == "REHEARSAL"
+    assert report.coverage == "full"
+    assert report.motor_enable_authorized is False
     actual_rules = {i.rule_id for i in report.issues}
     assert expected_rules.issubset(actual_rules), f"{scenario}: missing {expected_rules - actual_rules}"
 
@@ -143,3 +146,58 @@ def test_diagnostic_snapshot_tar_and_directory(tmp_path: Path) -> None:
         create_diagnostic_snapshot(report, existing_file, profile_path=DOG_PROFILE)
     assert existing_file.read_text(encoding="utf-8") == "hello"
 
+
+
+def test_unknown_layer_is_rejected_before_probing() -> None:
+    profile = load_profile(DOG_PROFILE)
+    with pytest.raises(ValueError, match="Invalid layer"):
+        run_preflight(profile, layers=("typo",))
+
+
+@pytest.mark.parametrize(
+    ("layers", "scope", "coverage"),
+    [
+        ((), "INCOMPLETE", "none"),
+        (("can",), "PARTIAL", "partial"),
+        (("can", "ros2", "system"), "LIVE_DIAGNOSTICS", "full"),
+    ],
+)
+def test_live_report_scope_with_offline_plugin_stubs(
+    monkeypatch: pytest.MonkeyPatch,
+    layers: tuple[str, ...],
+    scope: str,
+    coverage: str,
+) -> None:
+    from click.testing import CliRunner
+
+    from robokit.cli import main
+    from robokit.preflight.can_bus import CanPreflightPlugin
+    from robokit.preflight.ros2 import Ros2PreflightPlugin
+    from robokit.preflight.system import SystemPreflightPlugin
+
+    # Stub the public plugin boundary; no CAN, ROS, or system probes run.
+    def fake_run(self: object, profile: RobotProfile, **kwargs: object) -> PreflightResult:
+        return PreflightResult(
+            plugin_name="offline_test_stub", passed=True,
+            summary={"error": 0, "warn": 0, "info": 0}, issues=[],
+        )
+
+    for plugin in (CanPreflightPlugin, Ros2PreflightPlugin, SystemPreflightPlugin):
+        monkeypatch.setattr(plugin, "run", fake_run)
+
+    profile = load_profile(DOG_PROFILE)
+    report = run_preflight(profile, layers=layers)
+    assert report.evidence_scope == scope
+    assert report.coverage == coverage
+    assert report.motor_enable_authorized is False
+    assert report.mode == "live"
+    assert report.exit_code == (0 if layers else 3)
+    result = CliRunner().invoke(
+        main, ["preflight", "--profile", str(DOG_PROFILE), "--layers", ",".join(layers)]
+    )
+    assert result.exit_code == report.exit_code
+    assert scope in result.output
+    assert "SAFE TO ENABLE" not in result.output
+    assert "NO MOTOR ENABLE AUTHORIZATION" in result.output
+    if layers:
+        assert "SELECTED DIAGNOSTICS PASSED" in result.output

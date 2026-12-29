@@ -1,4 +1,4 @@
-"""Orchestrator running Tool 2 preflight layers and computing the 3-level gate verdict."""
+"""Orchestrator running Tool 2 preflight layers and computing the diagnostic verdict."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from robokit.preflight import PreflightPlugin, PreflightResult
 from robokit.preflight.can_bus import CanPreflightPlugin, evaluate_can_layer
 from robokit.preflight.mock_data import generate_mock_inputs
 from robokit.preflight.models import (
+    BUILTIN_LAYERS,
     CanInterfaceStatus,
     DecodedMotorTelemetry,
     GateVerdict,
@@ -40,7 +41,7 @@ def _resolve_profile_can(profile: RobotProfile) -> RobotProfile:
 def run_preflight(
     profile: RobotProfile,
     *,
-    layers: Sequence[str] = ("can", "ros2", "system"),
+    layers: Sequence[str] = BUILTIN_LAYERS,
     duration_s: float | None = None,
     mock: bool = False,
     fault_scenario: str | None = None,
@@ -49,7 +50,10 @@ def run_preflight(
 ) -> PreflightReport:
     """Run selected preflight layers and return a gated :class:`PreflightReport`."""
     resolved = _resolve_profile_can(profile)
-    selected_layers = [layer.strip().lower() for layer in layers if layer.strip()]
+    selected_layers = list(dict.fromkeys(layer.strip().lower() for layer in layers if layer.strip()))
+    invalid = [layer for layer in selected_layers if layer not in BUILTIN_LAYERS]
+    if invalid:
+        raise ValueError(f"Invalid layer(s): {invalid}. Choose from {BUILTIN_LAYERS}.")
     eff_duration = (
         float(duration_s)
         if duration_s is not None
@@ -126,6 +130,9 @@ def run_preflight(
     if summary["error"] > 0:
         verdict = GateVerdict.BLOCK
         exit_code = 2
+    elif not selected_layers:
+        verdict = GateVerdict.INCOMPLETE
+        exit_code = 3
     elif summary["warn"] > 0:
         verdict = GateVerdict.WARN
         exit_code = 1 if strict else 0
@@ -153,7 +160,7 @@ def run_preflight(
         system=system,
         plugin_results=plugin_results,
         issues=all_issues,
-        passed=(verdict != GateVerdict.BLOCK),
+        passed=(verdict in (GateVerdict.PASS, GateVerdict.WARN)),
     )
 
 
